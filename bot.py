@@ -6,9 +6,30 @@ import html
 import json
 import gspread
 from oauth2client.service_account import ServiceAccountCredentials
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 # ==========================================
-# 1. إعداد حساب الخدمة لـ Google Sheets مدمج بالكامل
+# 0. خادم ويب وهمي للحصول على باقة Render المجانية
+# ==========================================
+class DummyHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-type', 'text/plain')
+        self.end_headers()
+        self.wfile.write(b"Bot is active and running 24/7!")
+
+def run_dummy_server():
+    port = int(os.environ.get("PORT", 10000))
+    server_address = ('0.0.0.0', port)
+    httpd = HTTPServer(server_address, DummyHandler)
+    httpd.serve_forever()
+
+threading.Thread(target=run_dummy_server, daemon=True).start()
+
+# ==========================================
+# 1. إعداد حساب الخدمة لـ Google Sheets
 # ==========================================
 json_content = {
   "type": "service_account",
@@ -468,4 +489,3 @@ while True:
     except Exception as e:
         print(f"⚠️ حدث خطأ في الاتصال بالسيرفر، سيتم إعادة المحاولة بعد 5 ثوانٍ: {e}")
         time.sleep(5)
-      
